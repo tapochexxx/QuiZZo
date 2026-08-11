@@ -105,9 +105,7 @@ function startTimer() {
   }, 1000);
 }
 
-/* ---------------------------------------------------------
-   TYPE MODE — JetPunk-style "type as many as you can"
-   --------------------------------------------------------- */
+// Type mode
 function renderTypeMode() {
   const total = quiz.questions.length;
 
@@ -168,9 +166,7 @@ function renderTypeMode() {
   };
 }
 
-/* ---------------------------------------------------------
-   CHOICE MODE — sequential multiple choice
-   --------------------------------------------------------- */
+//Choice mode
 function renderChoiceMode() {
   const total = quiz.questions.length;
   let current = 0;
@@ -228,9 +224,7 @@ function renderChoiceMode() {
   renderQuestion();
 }
 
-/* ---------------------------------------------------------
-   Answer review — shown on demand after the quiz ends
-   --------------------------------------------------------- */
+// Answer Review
 function buildReviewHTML() {
   const rows = quiz.questions
     .map((q, i) => {
@@ -272,9 +266,7 @@ function setupReviewToggle() {
   });
 }
 
-/* ---------------------------------------------------------
-   End of quiz — results + leaderboard
-   --------------------------------------------------------- */
+// Results + leaderboard
 async function endQuiz() {
   if (ended) return;
   ended = true;
@@ -298,8 +290,8 @@ async function endQuiz() {
       <div class="hero-eyebrow">Результат</div>
       <div class="score-big">${score}/${total}</div>
       <div class="result-meta">
-        <span>⏱ Время: ${fmtTime(timeUsed)}</span>
-        <span>🎯 Точность: ${Math.round((score / total) * 100)}%</span>
+        <span>Время: ${fmtTime(timeUsed)}</span>
+        <span>Точность: ${Math.round((score / total) * 100)}%</span>
       </div>
       <button class="btn btn-ghost" type="button" id="reveal-answers-btn">Показать правильные ответы</button>
       <div class="answer-review" id="answer-review" style="display:none"></div>
