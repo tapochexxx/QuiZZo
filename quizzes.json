@@ -1,0 +1,12 @@
+[
+  {
+    "id": "countries-of-europe",
+    "title": "Страны Европы",
+    "description": "Впишите как можно больше стран Европы за отведённое время.",
+    "category": "География",
+    "mode": "type",
+    "questionCount": 45,
+    "timeLimit": 300,
+    "file": "data/quizzes/countries-of-europe.json"
+  }
+]
