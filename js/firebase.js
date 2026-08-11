@@ -48,7 +48,7 @@ async function initFirebase() {
 }
 
 function localKey(quizId) {
-  return `quizforge:leaderboard:${quizId}`;
+  return `quizzo:leaderboard:${quizId}`;
 }
 
 function readLocalLeaderboard(quizId) {

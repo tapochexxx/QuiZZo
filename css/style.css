@@ -1,6 +1,4 @@
-/* =========================================================
-   QuizForge — design tokens
-   ========================================================= */
+/* QuiZZo - design tokens */
 :root {
   --color-bg: #F5F7FC;
   --color-surface: #FFFFFF;
@@ -47,9 +45,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01e
   outline-offset: 2px;
 }
 
-/* =========================================================
-   Layout shell
-   ========================================================= */
+/*   Layout shell */
 .site-header {
   display: flex;
   align-items: center;
@@ -92,9 +88,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01e
 
 main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
 
-/* =========================================================
-   Homepage — hero
-   ========================================================= */
+/* Homepage — hero */
 .hero {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
@@ -188,9 +182,7 @@ main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
 .hero-ledger .ledger-row.filled .idx { color: var(--color-accent); }
 .hero-ledger .ledger-row.empty { color: var(--color-ink-soft); opacity: 0.55; }
 
-/* =========================================================
-   Quiz grid / cards
-   ========================================================= */
+/* Quiz grid / cards */
 .section-heading {
   display: flex;
   align-items: baseline;
@@ -258,9 +250,7 @@ main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
   font-size: 0.9rem;
 }
 
-/* =========================================================
-   Quiz player
-   ========================================================= */
+/* Quiz Player */
 .quiz-topbar {
   display: flex;
   align-items: center;
@@ -407,9 +397,7 @@ main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
   margin-top: 22px;
 }
 
-/* =========================================================
-   End screen / leaderboard
-   ========================================================= */
+/* End screen / leaderboard */
 .result-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -474,9 +462,7 @@ main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
   padding: 40px 20px 60px;
 }
 
-/* =========================================================
-   Quiz map — optional interactive country map alongside play area
-   ========================================================= */
+/* Quiz Map */
 .quiz-play-columns {
   display: block;
 }
@@ -525,9 +511,7 @@ main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
 .map-country.found { fill: var(--color-accent); stroke: #0A7B6E; }
 .map-country.missed { fill: var(--color-danger); stroke: #9C2C3E; }
 
-/* =========================================================
-   Answer review — post-quiz "show correct answers" panel
-   ========================================================= */
+/* Answer review */
 .answer-review {
   margin: 8px 0 24px;
   text-align: left;

@@ -59,7 +59,7 @@ async function loadQuiz() {
   quiz = await fetch(meta.file).then((r) => r.json());
   el.title.textContent = quiz.title;
   el.desc.textContent = quiz.description;
-  document.title = `${quiz.title} — QuizForge`;
+  document.title = `${quiz.title} — QuiZZo`;
 
   timeLeft = quiz.timeLimit || 0;
   el.timer.textContent = quiz.timeLimit ? fmtTime(timeLeft) : "∞";
