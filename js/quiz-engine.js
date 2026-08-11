@@ -1,4 +1,5 @@
 import { submitScore, getLeaderboard, firebaseIsConfigured } from "./firebase.js";
+import { renderCountryMap } from "./map-renderer.js";
 
 const params = new URLSearchParams(location.search);
 const quizId = params.get("id");
@@ -11,6 +12,9 @@ const el = {
   progressFill: document.getElementById("progress-fill"),
   playArea: document.getElementById("play-area"),
   endArea: document.getElementById("end-area"),
+  playColumns: document.getElementById("quiz-play-columns"),
+  mapPanel: document.getElementById("quiz-map-panel"),
+  mapContainer: document.getElementById("quiz-map"),
 };
 
 let quiz = null;
@@ -19,6 +23,10 @@ let timerHandle = null;
 let elapsed = 0;
 let score = 0;
 let ended = false;
+
+let mapApi = null;              // API returned by renderCountryMap, or null if no map
+let correctIds = new Set();     // ids (question.id) answered correctly — used by map + review
+let choiceAnswers = [];         // { qId, selectedIndex } — only populated in choice mode
 
 function normalize(str) {
   return str
@@ -63,6 +71,25 @@ async function loadQuiz() {
   }
 
   if (quiz.timeLimit) startTimer();
+
+  if (quiz.map) initMap();
+}
+
+/** Sets up the optional interactive country map alongside the quiz. */
+async function initMap() {
+  try {
+    mapApi = await renderCountryMap(el.mapContainer, quiz.map);
+    quiz.questions.forEach((q) => {
+      if (q.countryId) {
+        const label = q.answers ? q.answers[0] : q.prompt;
+        mapApi.setName(q.countryId, label);
+      }
+    });
+    el.mapPanel.hidden = false;
+    el.playColumns.classList.add("has-map");
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 function startTimer() {
@@ -102,23 +129,23 @@ function renderTypeMode() {
   });
 
   const input = document.getElementById("type-input");
-  const found = new Set();
 
   function tryMatch() {
     const val = normalize(input.value);
     if (!val) return;
     for (const q of quiz.questions) {
-      if (found.has(q.id)) continue;
+      if (correctIds.has(q.id)) continue;
       if (q.answers.some((a) => normalize(a) === val)) {
-        found.add(q.id);
+        correctIds.add(q.id);
         const row = document.getElementById(`ledger-${q.id}`);
         row.classList.add("correct");
         row.querySelector(".answer-text").textContent = q.answers[0];
-        score = found.size;
+        if (q.countryId && mapApi) mapApi.markFound(q.countryId);
+        score = correctIds.size;
         el.score.textContent = `${score}/${total}`;
-        el.progressFill.style.width = `${(found.size / total) * 100}%`;
+        el.progressFill.style.width = `${(correctIds.size / total) * 100}%`;
         input.value = "";
-        if (found.size === total) endQuiz();
+        if (correctIds.size === total) endQuiz();
         return;
       }
     }
@@ -131,7 +158,7 @@ function renderTypeMode() {
 
   window.__endTypeMode = () => {
     quiz.questions.forEach((q) => {
-      if (!found.has(q.id)) {
+      if (!correctIds.has(q.id)) {
         const row = document.getElementById(`ledger-${q.id}`);
         row.classList.add("revealed");
         row.querySelector(".answer-text").textContent = q.answers[0];
@@ -174,12 +201,17 @@ function renderChoiceMode() {
     const q = quiz.questions[current];
     const buttons = document.querySelectorAll(".choice-btn");
     buttons.forEach((b) => (b.disabled = true));
-    if (idx === q.correctIndex) {
+    const isCorrect = idx === q.correctIndex;
+    choiceAnswers.push({ qId: q.id, selectedIndex: idx });
+    if (isCorrect) {
       buttons[idx].classList.add("selected-correct");
+      correctIds.add(q.id);
       score += 1;
+      if (q.countryId && mapApi) mapApi.markFound(q.countryId);
     } else {
       buttons[idx].classList.add("selected-wrong");
       buttons[q.correctIndex].classList.add("selected-correct");
+      if (q.countryId && mapApi) mapApi.markMissed(q.countryId);
     }
     el.score.textContent = `${score}/${total}`;
     setTimeout(() => {
@@ -197,6 +229,50 @@ function renderChoiceMode() {
 }
 
 /* ---------------------------------------------------------
+   Answer review — shown on demand after the quiz ends
+   --------------------------------------------------------- */
+function buildReviewHTML() {
+  const rows = quiz.questions
+    .map((q, i) => {
+      const isCorrect = correctIds.has(q.id);
+      if (quiz.mode === "choice") {
+        const attempt = choiceAnswers.find((c) => c.qId === q.id);
+        const yourText = attempt ? q.options[attempt.selectedIndex] : "без ответа";
+        return `
+          <div class="review-item ${isCorrect ? "correct" : "wrong"}">
+            <div class="review-q">${i + 1}. ${q.prompt}</div>
+            <div class="review-correct">Правильный ответ: <strong>${q.options[q.correctIndex]}</strong></div>
+            ${!isCorrect ? `<div class="review-your">Ваш ответ: ${yourText}</div>` : ""}
+          </div>`;
+      }
+      return `
+        <div class="review-item ${isCorrect ? "correct" : "wrong"}">
+          <span class="idx">${i + 1}.</span>
+          <span class="review-answer">${q.answers[0]}</span>
+          ${!isCorrect ? `<span class="review-flag">без ответа</span>` : ""}
+        </div>`;
+    })
+    .join("");
+  return `<div class="review-grid review-grid--${quiz.mode}">${rows}</div>`;
+}
+
+function setupReviewToggle() {
+  const btn = document.getElementById("reveal-answers-btn");
+  const box = document.getElementById("answer-review");
+  if (!btn || !box) return;
+  let built = false;
+  btn.addEventListener("click", () => {
+    if (!built) {
+      box.innerHTML = buildReviewHTML();
+      built = true;
+    }
+    const showing = box.style.display === "block";
+    box.style.display = showing ? "none" : "block";
+    btn.textContent = showing ? "Показать правильные ответы" : "Скрыть правильные ответы";
+  });
+}
+
+/* ---------------------------------------------------------
    End of quiz — results + leaderboard
    --------------------------------------------------------- */
 async function endQuiz() {
@@ -204,6 +280,13 @@ async function endQuiz() {
   ended = true;
   clearInterval(timerHandle);
   if (typeof window.__endTypeMode === "function") window.__endTypeMode();
+
+  // Reveal whatever wasn't guessed correctly on the map, in red.
+  if (mapApi) {
+    quiz.questions.forEach((q) => {
+      if (q.countryId && !correctIds.has(q.id)) mapApi.markMissed(q.countryId);
+    });
+  }
 
   const total = quiz.questions.length;
   const timeUsed = quiz.timeLimit ? quiz.timeLimit - Math.max(timeLeft, 0) : elapsed;
@@ -218,6 +301,8 @@ async function endQuiz() {
         <span>⏱ Время: ${fmtTime(timeUsed)}</span>
         <span>🎯 Точность: ${Math.round((score / total) * 100)}%</span>
       </div>
+      <button class="btn btn-ghost" type="button" id="reveal-answers-btn">Показать правильные ответы</button>
+      <div class="answer-review" id="answer-review" style="display:none"></div>
       <form class="name-form" id="submit-form">
         <input type="text" id="player-name" placeholder="Ваше имя" maxlength="24" required />
         <button class="btn btn-primary" type="submit">Сохранить результат</button>
@@ -233,6 +318,7 @@ async function endQuiz() {
     </div>
   `;
 
+  setupReviewToggle();
   await refreshLeaderboard();
 
   document.getElementById("submit-form").addEventListener("submit", async (e) => {

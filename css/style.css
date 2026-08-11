@@ -473,3 +473,103 @@ main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
   font-size: 0.8rem;
   padding: 40px 20px 60px;
 }
+
+/* =========================================================
+   Quiz map — optional interactive country map alongside play area
+   ========================================================= */
+.quiz-play-columns {
+  display: block;
+}
+.quiz-play-columns.has-map {
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, 400px);
+  align-items: start;
+  gap: 24px;
+}
+@media (max-width: 900px) {
+  .quiz-play-columns.has-map { grid-template-columns: 1fr; }
+}
+
+.quiz-map-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.map-panel-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+  color: var(--color-ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.map-hint {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: var(--color-ink-soft);
+  text-align: center;
+}
+
+.country-map { width: 100%; height: auto; display: block; }
+.map-context { fill: var(--color-border); stroke: var(--color-surface); stroke-width: 0.6; }
+.map-country {
+  fill: var(--color-bg);
+  stroke: var(--color-ink-soft);
+  stroke-width: 0.5;
+  transition: fill 0.25s ease;
+}
+.map-country.found { fill: var(--color-accent); stroke: #0A7B6E; }
+.map-country.missed { fill: var(--color-danger); stroke: #9C2C3E; }
+
+/* =========================================================
+   Answer review — post-quiz "show correct answers" panel
+   ========================================================= */
+.answer-review {
+  margin: 8px 0 24px;
+  text-align: left;
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.review-grid--choice { grid-template-columns: 1fr; }
+
+.review-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: 0.88rem;
+}
+.review-grid--type .review-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+.review-item .idx { color: var(--color-ink-soft); width: 1.6em; flex-shrink: 0; }
+.review-item.correct {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: #0A7B6E;
+}
+.review-item.wrong {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+  color: #9C2C3E;
+}
+.review-item .review-flag {
+  margin-left: auto;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+.review-item .review-q { font-family: var(--font-body); font-weight: 600; margin-bottom: 4px; color: var(--color-ink); }
+.review-item .review-correct, .review-item .review-your { font-family: var(--font-body); font-size: 0.85rem; }
+.review-item .review-your { margin-top: 2px; }

@@ -6,7 +6,7 @@ async function loadQuizzes() {
     countEl.textContent = manifest.length;
 
     if (!manifest.length) {
-      grid.innerHTML = `<div class="empty-state">Квизов пока нет. Добавьте первый — см. README.md → "Как добавить свой квиз".</div>`;
+      grid.innerHTML = `<div class="empty-state">Квизов пока нет. Добавьте свой — см. README.md "Как добавить свой квиз".</div>`;
       return;
     }
 
