@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QuizForge — квизы на скорость и знание</title>
+<meta name="description" content="Открытая платформа квизов в стиле JetPunk: печатайте ответы или выбирайте из вариантов, соревнуйтесь на время." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">QF</span>
+    <span>QuizForge</span>
+  </a>
+  <span class="header-meta">GitHub Pages · без сервера</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Печатай. Угадывай. Соревнуйся.</div>
+      <h1>Квизы, в которых считается каждая секунда</h1>
+      <p class="lede">Впишите столько правильных ответов, сколько успеете, или проходите вопросы с вариантами — как в JetPunk, только с открытым кодом и своей коллекцией квизов.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="quiz.html?id=countries-of-europe">Начать квиз →</a>
+        <a class="btn btn-ghost" href="#catalog">Все квизы</a>
+      </div>
+    </div>
+    <div class="hero-ledger" aria-hidden="true">
+      <div class="ledger-title"><span>Список ответов</span><span>07 / 45</span></div>
+      <div class="ledger-row filled"><span class="idx">1.</span><span>Франция</span></div>
+      <div class="ledger-row filled"><span class="idx">2.</span><span>Германия</span></div>
+      <div class="ledger-row filled"><span class="idx">3.</span><span>Испания</span></div>
+      <div class="ledger-row empty"><span class="idx">4.</span><span>…</span></div>
+      <div class="ledger-row empty"><span class="idx">5.</span><span>…</span></div>
+    </div>
+  </section>
+
+  <section id="catalog">
+    <div class="section-heading">
+      <h2>Каталог квизов</h2>
+      <span class="count"><span id="quiz-count">0</span> доступно</span>
+    </div>
+    <div class="quiz-grid" id="quiz-grid">
+      <div class="empty-state">Загрузка…</div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  QuizForge — статический сайт на GitHub Pages. Хотите добавить свой квиз? См. README.md в репозитории.
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

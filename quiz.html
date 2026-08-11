@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Квиз — QuizForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">QF</span>
+    <span>QuizForge</span>
+  </a>
+  <span class="header-meta">GitHub Pages · без сервера</span>
+</header>
+
+<main>
+  <div class="quiz-topbar">
+    <div class="quiz-title-block">
+      <h1 id="quiz-title">Загрузка квиза…</h1>
+      <p id="quiz-desc"></p>
+    </div>
+    <div class="quiz-stats">
+      <div class="stat-pill timer" id="stat-timer">--:--</div>
+      <div class="stat-pill" id="stat-score">0/0</div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <div id="play-area"></div>
+  <div id="end-area" style="display:none;"></div>
+</main>
+
+<footer class="site-footer">
+  QuizForge — статический сайт на GitHub Pages.
+</footer>
+
+<script type="module" src="js/quiz-engine.js"></script>
+</body>
+</html>
