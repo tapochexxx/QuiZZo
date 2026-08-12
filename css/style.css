@@ -464,25 +464,19 @@ main { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); }
 
 /* Quiz Map */
 .quiz-play-columns {
-  display: block;
-}
-.quiz-play-columns.has-map {
-  display: grid;
-  grid-template-columns: minmax(300px, 400px) 1fr;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
   gap: 24px;
-}
-@media (max-width: 900px) {
-  .quiz-play-columns.has-map { grid-template-columns: 1fr; }
 }
 
 .quiz-map-panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 16px;
-  position: sticky;
-  top: 20px;
+  padding: 20px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
 }
 .map-panel-title {
   font-family: var(--font-display);
