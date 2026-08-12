@@ -11,6 +11,7 @@ const el = {
   score: document.getElementById("stat-score"),
   progressFill: document.getElementById("progress-fill"),
   playArea: document.getElementById("play-area"),
+  inputArea: document.getElementById("quiz-input-area"),
   endArea: document.getElementById("end-area"),
   playColumns: document.getElementById("quiz-play-columns"),
   mapPanel: document.getElementById("quiz-map-panel"),
@@ -116,13 +117,13 @@ function startTimer() {
 function renderTypeMode() {
   const total = quiz.questions.length;
 
-  el.playArea.innerHTML = `
+  el.inputArea.innerHTML = `
     <div class="quiz-input-row">
       <input type="text" id="type-input" placeholder="Введите ответ и нажмите Enter…" autocomplete="off" autofocus />
       <button class="btn btn-ghost" id="give-up-btn">Завершить</button>
     </div>
-    <div class="answer-ledger" id="ledger"></div>
   `;
+  el.playArea.innerHTML = `<div class="answer-ledger" id="ledger"></div>`;
 
   const ledger = document.getElementById("ledger");
   quiz.questions.forEach((q, i) => {
@@ -303,6 +304,7 @@ async function endQuiz() {
   const timeUsed = quiz.timeLimit ? quiz.timeLimit - Math.max(timeLeft, 0) : elapsed;
 
   el.playArea.style.display = "none";
+  el.inputArea.style.display = "none";
   el.endArea.style.display = "block";
   el.endArea.innerHTML = `
     <div class="result-card">
