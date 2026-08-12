@@ -27,6 +27,14 @@ let ended = false;
 let mapApi = null;              // API returned by renderCountryMap, or null if no map
 let correctIds = new Set();     // ids (question.id) answered correctly — used by map + review
 let choiceAnswers = [];         // { qId, selectedIndex } — only populated in choice mode
+let countryNames = new Map();   // countryId -> display name, revealed only once found/missed
+
+/** Reveal a country's name in its map tooltip (call only once its outcome is known). */
+function revealCountryName(countryId) {
+  if (!countryId || !mapApi) return;
+  const name = countryNames.get(countryId);
+  if (name) mapApi.setName(countryId, name);
+}
 
 function normalize(str) {
   return str
@@ -81,8 +89,7 @@ async function initMap() {
     mapApi = await renderCountryMap(el.mapContainer, quiz.map);
     quiz.questions.forEach((q) => {
       if (q.countryId) {
-        const label = q.answers ? q.answers[0] : q.prompt;
-        mapApi.setName(q.countryId, label);
+        countryNames.set(q.countryId, q.answers ? q.answers[0] : q.prompt);
       }
     });
     el.mapPanel.hidden = false;
@@ -138,7 +145,10 @@ function renderTypeMode() {
         const row = document.getElementById(`ledger-${q.id}`);
         row.classList.add("correct");
         row.querySelector(".answer-text").textContent = q.answers[0];
-        if (q.countryId && mapApi) mapApi.markFound(q.countryId);
+        if (q.countryId && mapApi) {
+          mapApi.markFound(q.countryId);
+          revealCountryName(q.countryId);
+        }
         score = correctIds.size;
         el.score.textContent = `${score}/${total}`;
         el.progressFill.style.width = `${(correctIds.size / total) * 100}%`;
@@ -203,11 +213,17 @@ function renderChoiceMode() {
       buttons[idx].classList.add("selected-correct");
       correctIds.add(q.id);
       score += 1;
-      if (q.countryId && mapApi) mapApi.markFound(q.countryId);
+      if (q.countryId && mapApi) {
+        mapApi.markFound(q.countryId);
+        revealCountryName(q.countryId);
+      }
     } else {
       buttons[idx].classList.add("selected-wrong");
       buttons[q.correctIndex].classList.add("selected-correct");
-      if (q.countryId && mapApi) mapApi.markMissed(q.countryId);
+      if (q.countryId && mapApi) {
+        mapApi.markMissed(q.countryId);
+        revealCountryName(q.countryId);
+      }
     }
     el.score.textContent = `${score}/${total}`;
     setTimeout(() => {
@@ -276,7 +292,10 @@ async function endQuiz() {
   // Reveal whatever wasn't guessed correctly on the map, in red.
   if (mapApi) {
     quiz.questions.forEach((q) => {
-      if (q.countryId && !correctIds.has(q.id)) mapApi.markMissed(q.countryId);
+      if (q.countryId && !correctIds.has(q.id)) {
+        mapApi.markMissed(q.countryId);
+        revealCountryName(q.countryId);
+      }
     });
   }
 
